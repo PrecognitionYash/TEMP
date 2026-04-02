@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ignite Fest - Apple Aesthetic</title>
+    <!-- Google Fonts: Inter (Apple-like) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="notification-container" class="notification-container"></div>
+
+    <!-- Login View -->
+    <div id="view-login" class="view active full-screen">
+        <div class="login-container glass">
+            <div class="login-header">
+                <h2><i class="fa-brands fa-apple"></i> Ignite</h2>
+                <p>Sign in to your fest workspace.</p>
+            </div>
+            <div class="role-selector">
+                <button class="role-btn active" data-role="participant">Participant</button>
+                <button class="role-btn" data-role="coordinator">Coordinator</button>
+                <button class="role-btn" data-role="admin">Admin</button>
+            </div>
+            <form id="login-form">
+                <div class="input-group">
+                    <label>Apple ID</label>
+                    <input type="email" class="input-glass" placeholder="name@example.com" required>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" class="input-glass" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Continue</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Layout -->
+    <div id="app-layout" class="hidden">
+        
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h2>Ignite</h2>
+            </div>
+            <ul class="nav-links">
+                <li onclick="navigate('dashboard')" class="active"><i class="fa-solid fa-chart-line"></i> Dashboard</li>
+                <li onclick="navigate('registration')"><i class="fa-solid fa-address-card"></i> Registration</li>
+                <li onclick="navigate('scrutiny')" class="admin-only"><i class="fa-solid fa-check-to-slot"></i> Scrutiny</li>
+                <li onclick="navigate('events')"><i class="fa-solid fa-calendar-star"></i> Schedule</li>
+                <li onclick="navigate('certificates')"><i class="fa-solid fa-certificate"></i> Certificates</li>
+                <li onclick="navigate('attendance')"><i class="fa-solid fa-user-check"></i> Attendance</li>
+                <li onclick="navigate('passes')"><i class="fa-solid fa-ticket"></i> Passes</li>
+                <li onclick="navigate('leaderboard')"><i class="fa-solid fa-trophy"></i> Leaderboard</li>
+                <li onclick="navigate('messages')"><i class="fa-solid fa-envelope"></i> Messages</li>
+                <li onclick="navigate('settings')"><i class="fa-solid fa-gear"></i> Settings</li>
+            </ul>
+        </aside>
+
+        <main id="main-content">
+            <header class="navbar">
+                <div class="nav-left">
+                    <button id="mobile-toggle"><i class="fa-solid fa-bars"></i></button>
+                    <h3 id="page-title">Dashboard</h3>
+                </div>
+                <div class="nav-right">
+                    <div class="search-bar">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" placeholder="Search...">
+                    </div>
+                    <div class="user-profile" onclick="logout()">
+                        <img src="https://ui-avatars.com/api/?name=Tim+Cook&background=2997ff&color=fff" alt="Profile">
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard -->
+            <div id="view-dashboard" class="view section-padding">
+                <div class="stats-grid">
+                    <div class="stat-card glass">
+                        <h4>Total Registrations</h4>
+                        <h2>1,420</h2>
+                    </div>
+                    <div class="stat-card glass">
+                        <h4>Active Events</h4>
+                        <h2>24</h2>
+                    </div>
+                    <div class="stat-card glass">
+                        <h4>Net Revenue</h4>
+                        <h2>$4,200</h2>
+                    </div>
+                </div>
+                <div class="card glass mt-2" style="height: 300px;">
+                    <canvas id="attendanceChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Leaderboard (New) -->
+            <div id="view-leaderboard" class="view section-padding">
+                <div class="card glass mx-auto" style="max-width: 600px;">
+                    <h3>Top Teams</h3>
+                    <div class="mt-1">
+                        <div class="leaderboard-item">
+                            <div class="flex-gap align-center">
+                                <span class="rank">1</span>
+                                <div>
+                                    <strong>Neon Hackers</strong>
+                                    <p class="text-small text-muted">Cyberthon</p>
+                                </div>
+                            </div>
+                            <span class="badge primary-bg">950 pts</span>
+                        </div>
+                        <div class="leaderboard-item">
+                            <div class="flex-gap align-center">
+                                <span class="rank">2</span>
+                                <div>
+                                    <strong>Robo Titans</strong>
+                                    <p class="text-small text-muted">RoboWars</p>
+                                </div>
+                            </div>
+                            <span class="badge primary-bg">820 pts</span>
+                        </div>
+                        <div class="leaderboard-item">
+                            <div class="flex-gap align-center">
+                                <span class="rank">3</span>
+                                <div>
+                                    <strong>Design Gods</strong>
+                                    <p class="text-small text-muted">UI/UX Clash</p>
+                                </div>
+                            </div>
+                            <span class="badge primary-bg">780 pts</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages (New) -->
+            <div id="view-messages" class="view section-padding">
+                <div class="grid-2">
+                    <div class="card glass">
+                        <div class="flex-between mb-1">
+                            <h3>Announcements</h3>
+                            <button class="btn btn-small btn-primary admin-only">+ New</button>
+                        </div>
+                        <div class="msg-item">
+                            <div class="flex-between">
+                                <h5>Schedule Update</h5>
+                                <span class="text-small text-muted">10:00 AM</span>
+                            </div>
+                            <p>Robowars prelims moved to Ground B due to technical maintenance.</p>
+                        </div>
+                        <div class="msg-item">
+                            <div class="flex-between">
+                                <h5>Welcome!</h5>
+                                <span class="text-small text-muted">Yesterday</span>
+                            </div>
+                            <p>Ignite 2026 has officially begun. Check your passes and schedules.</p>
+                        </div>
+                    </div>
+                    <div class="card glass flex-center text-center">
+                        <i class="fa-solid fa-message fa-3x text-muted mb-1"></i>
+                        <h4>Direct Messages</h4>
+                        <p class="text-muted text-small mt-1">Select a participant or coordinator to chat.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings (New) -->
+            <div id="view-settings" class="view section-padding">
+                <div class="card glass mx-auto" style="max-width: 500px;">
+                    <h3>Preferences</h3>
+                    <div class="mt-2">
+                        <div class="flex-between mb-1">
+                            <span>Push Notifications</span>
+                            <input type="checkbox" checked style="width:20px;height:20px;">
+                        </div>
+                        <div class="flex-between mb-1">
+                            <span>Dark Mode (Apple Pro)</span>
+                            <input type="checkbox" checked disabled style="width:20px;height:20px;">
+                        </div>
+                        <div class="flex-between mb-1">
+                            <span>Language</span>
+                            <select class="input-glass" style="width: auto;">
+                                <option>English (US)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline btn-block mt-2">Edit Apple ID Profile</button>
+                </div>
+            </div>
+
+            <!-- Original views below (Registration, Scrutiny, etc.) -->
+            
+            <div id="view-registration" class="view section-padding">
+                <div class="card glass">
+                    <div class="flex-between">
+                        <h3>Registration Pulse</h3>
+                        <button class="btn btn-outline admin-only">Export</button>
+                    </div>
+                    <table class="table mt-1">
+                        <thead>
+                            <tr><th>ID</th><th>Entity</th><th>Event</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>#IGN-001</td><td>Neon Hackers</td><td>Cyberthon</td><td><span class="badge warning">Under Scrutiny</span></td></tr>
+                            <tr><td>#IGN-002</td><td>Jane Doe</td><td>UI/UX Clash</td><td><span class="badge success">Approved</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card glass mt-2">
+                    <h3>New Registration</h3>
+                    <form class="grid-2 mt-1">
+                        <div class="input-group"><label>Event Selection</label><select class="input-glass"><option>Cyberthon</option></select></div>
+                        <div class="input-group"><label>Payment</label><select class="input-glass"><option>UPI</option></select></div>
+                        <div class="input-group" style="display:flex; align-items:flex-end;"><button type="button" class="btn btn-primary btn-block" onclick="notify('Submitted to network')">Sign Request</button></div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="view-scrutiny" class="view section-padding">
+                <div class="grid-2">
+                    <div class="card glass">
+                        <h3>Verifications</h3>
+                        <div class="scrutiny-list">
+                            <div class="scrutiny-item" onclick="loadScrutinyDetails('IGN-001')">
+                                <div class="si-info"><strong>#IGN-001</strong><span>Payment.pdf</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card glass" id="scrutiny-details">
+                        <h3 class="text-center text-muted mt-2">Select a case to inspect</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-certificates" class="view section-padding">
+                <div class="grid-2">
+                    <div class="card glass">
+                        <h3>Certification</h3>
+                        <div class="input-group mt-1"><label>Name</label><input type="text" id="cert-name" class="input-glass" value="Tim Cook" onkeyup="updateCert()"></div>
+                        <div class="input-group"><label>Type</label><select id="cert-category" class="input-glass" onchange="updateCert()"><option>Participation</option></select></div>
+                        <button class="btn btn-primary mt-1" onclick="notify('PDF Downloaded')">Download Print</button>
+                    </div>
+                    <div class="card glass flex-center cert-preview-container">
+                        <div class="certificate-canvas">
+                            <div class="cert-header" style="color:var(--accent);">CERTIFICATE OF <span id="cert-type-text">PARTICIPATION</span></div>
+                            <div style="font-size: 0.9rem; margin-top:2rem;">Proudly presented to</div>
+                            <div id="cert-name-text" class="cert-name">Tim Cook</div>
+                            <div style="font-size: 0.9rem;">For excellence in Ignite '26</div>
+                            <div class="cert-signatures"><div><hr>CEO</div><div><hr>Dir</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-attendance" class="view section-padding">
+                <div class="grid-2">
+                    <div class="card glass text-center">
+                        <h3>FaceID / QR Scanner</h3>
+                        <div class="scanner-frame mt-2">
+                            <div class="scanner-laser"></div>
+                            <i class="fa-solid fa-qrcode fa-5x"></i>
+                        </div>
+                        <button class="btn btn-outline mt-2" onclick="simulateScan()">Scan Input</button>
+                    </div>
+                    <div class="card glass">
+                        <h3>Log Override</h3>
+                        <div class="input-group mt-1"><input type="text" class="input-glass" placeholder="ID..." onkeypress="if(event.key==='Enter') manualAttendance(this)"></div>
+                        <div id="attendance-log" class="mt-1" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-passes" class="view section-padding">
+                <div class="card glass mx-auto" style="max-width: 400px; text-align: center;">
+                    <h3>Apple Wallet Pass</h3>
+                    <div class="smart-pass mt-2">
+                        <div class="pass-header"><h2>IGNITE '26</h2><span class="badge success" style="color:black;background:transparent;border:1px solid #34c759">Active</span></div>
+                        <div class="pass-qr"><img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=IGN-999" alt="QR"></div>
+                        <div class="pass-details"><h4>Tim Cook</h4><p>Keynote Speaker</p></div>
+                    </div>
+                    <button class="btn btn-primary btn-block mt-2" onclick="notify('Added to Apple Wallet')">Add to Wallet</button>
+                </div>
+            </div>
+
+            <div id="view-events" class="view section-padding">
+                <div class="flex-between mb-2"><h3>Schedule</h3><button class="btn btn-primary admin-only">Add Event</button></div>
+                <div class="card glass">
+                    <div class="event-card">
+                        <div class="event-time"><h3>10:00 AM</h3><p>Steve Jobs Theater</p></div>
+                        <div class="event-details flex-1"><h4>Opening Keynote</h4><p class="text-muted text-small">The future of Ignite.</p></div>
+                    </div>
+                    <div class="event-card">
+                        <div class="event-time"><h3>01:00 PM</h3><p>Infinite Loop</p></div>
+                        <div class="event-details flex-1"><h4>Developer Clash</h4><p class="text-muted text-small">A WWDC style hackathon.</p></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
