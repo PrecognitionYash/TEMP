@@ -40,7 +40,6 @@ export function App() {
         outputDir={rec.outputDir}
         onOutputDirChange={rec.setOutputDir}
         onBrowseDir={() => void rec.browseOutputDir()}
-        onResetDir={() => void rec.resetOutputDir()}
         isAndroid={rec.isAndroid}
         isRecording={rec.isRecording}
         isBusy={rec.isBusy}
@@ -59,7 +58,9 @@ export function App() {
         <p className="notice mono">
           Saved {(rec.lastResult.durationMs / 1000).toFixed(2)}s
           {rec.lastResult.droppedSamples > 0 ? ` (${rec.lastResult.droppedSamples} dropped)` : ''} →{' '}
-          {rec.lastResult.wavPath}
+          {rec.isAndroid
+            ? `Recordings/RawRecorder/${rec.lastResult.wavPath.split(/[/\\]/).pop()}`
+            : rec.lastResult.wavPath}
         </p>
       )}
     </main>

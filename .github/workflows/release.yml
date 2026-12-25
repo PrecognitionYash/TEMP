@@ -149,7 +149,7 @@ jobs:
           for src in $(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | sort); do
             base="$(basename "$src" | sed 's/-unsigned\.apk$/.apk/')"
             dst="android-apks/$base"
-            "$ZIPALIGN" -f -p 4 "$src" "$dst"
+            "$ZIPALIGN" -f -P 16 4 "$src" "$dst"
             "$APKSIGNER" sign \
               --ks "$KS_PATH" \
               --ks-key-alias "$KS_ALIAS" \

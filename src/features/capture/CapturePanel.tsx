@@ -10,7 +10,6 @@ interface CapturePanelProps {
   outputDir: string;
   onOutputDirChange: (dir: string) => void;
   onBrowseDir: () => void;
-  onResetDir: () => void;
   isAndroid: boolean;
   isRecording: boolean;
   isBusy: boolean;
@@ -28,7 +27,6 @@ export function CapturePanel({
   outputDir,
   onOutputDirChange,
   onBrowseDir,
-  onResetDir,
   isAndroid,
   isRecording,
   isBusy,
@@ -78,32 +76,36 @@ export function CapturePanel({
 
       <div className="field">
         <label htmlFor="output-dir">Output folder</label>
-        <div className="row" style={{ flexWrap: 'nowrap', gap: 6 }}>
-          <input
-            id="output-dir"
-            type="text"
-            className="mono"
-            value={outputDir}
-            onChange={(e) => onOutputDirChange(e.target.value)}
-            disabled={isRecording}
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-          />
-          {isAndroid ? (
-            <button type="button" onClick={onResetDir} disabled={isRecording}>
-              Default
-            </button>
-          ) : (
+        {isAndroid ? (
+          <>
+            <input
+              id="output-dir"
+              type="text"
+              className="mono"
+              value="Recordings/RawRecorder"
+              readOnly
+            />
+            <span className="field-hint">
+              Saved directly to your phone&apos;s public Recordings (or Music on Android 10–11) folder.
+            </span>
+          </>
+        ) : (
+          <div className="row" style={{ flexWrap: 'nowrap', gap: 6 }}>
+            <input
+              id="output-dir"
+              type="text"
+              className="mono"
+              value={outputDir}
+              onChange={(e) => onOutputDirChange(e.target.value)}
+              disabled={isRecording}
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+            />
             <button type="button" onClick={onBrowseDir} disabled={isRecording}>
               Browse
             </button>
-          )}
-        </div>
-        {isAndroid && (
-          <span className="field-hint">
-            Folder picker is desktop-only; type a writable path or tap Default.
-          </span>
+          </div>
         )}
       </div>
 
