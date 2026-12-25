@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Auto-merged by Gradle into the host app's AndroidManifest.xml -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+</manifest>
