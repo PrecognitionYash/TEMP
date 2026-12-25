@@ -25,6 +25,18 @@ impl<R: Runtime> CaptureBackend for AndroidPluginBackend<R> {
         self.app
             .raw_audio()
             .list_devices()
+            .map(|devices| {
+                devices
+                    .into_iter()
+                    .map(|device| AudioDevice {
+                        id: device.id,
+                        name: device.name,
+                        is_default: device.is_default,
+                        sample_rate: device.sample_rate,
+                        channels: device.channels,
+                    })
+                    .collect()
+            })
             .map_err(RecorderError::Backend)
     }
 
