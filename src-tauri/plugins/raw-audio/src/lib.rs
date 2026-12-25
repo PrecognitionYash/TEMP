@@ -91,7 +91,7 @@ impl<R: Runtime> RawAudio<R> {
     {
         #[cfg(target_os = "android")]
         {
-            let channel = Channel::new(move |body| {
+            let channel: Channel<PluginTelemetry> = Channel::new(move |body| {
                 if let InvokeResponseBody::Json(raw) = body {
                     if let Ok(frame) = serde_json::from_str::<PluginTelemetry>(&raw) {
                         on_telemetry(frame);
