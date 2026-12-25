@@ -81,7 +81,8 @@ class RawAudioPlugin(private val activity: Activity) : Plugin(activity) {
                 put("channels", 1)
             })
         }
-        invoke.resolve(arr)
+        // Invoke.resolve() only accepts JSObject?; JSArray must use resolveObject().
+        invoke.resolveObject(arr)
     }
 
     @Command
@@ -187,7 +188,7 @@ class RawAudioPlugin(private val activity: Activity) : Plugin(activity) {
                 if (now - lastEmit >= 50L) {
                     val rms = if (winN > 0) sqrt(winSq / winN).toFloat() else 0f
                     ch.send(JSObject().apply {
-                        put("peakDbfs", dbfs(winPeak)); put("rmsDbfs", dbfs(rms))
+                        put("peakDbfs", dbfs(winPeak).toDouble()); put("rmsDbfs", dbfs(rms).toDouble())
                         put("elapsedMs", totalSamples * 1000L / sr)
                         put("clipped", clipped); put("droppedSamples", 0L)
                     })
@@ -199,7 +200,7 @@ class RawAudioPlugin(private val activity: Activity) : Plugin(activity) {
         patchWavSizes(path, dataBytes)
         lastDurationMs = totalSamples * 1000L / sr
         ch.send(JSObject().apply {
-            put("peakDbfs", -96f); put("rmsDbfs", -96f)
+            put("peakDbfs", -96.0); put("rmsDbfs", -96.0)
             put("elapsedMs", lastDurationMs); put("clipped", clipped); put("droppedSamples", 0L)
         })
     }
@@ -210,7 +211,7 @@ class RawAudioPlugin(private val activity: Activity) : Plugin(activity) {
         val blockAlign = (ch * bits / 8).toShort()
         return ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN).apply {
             put("RIFF".toByteArray()); putInt((36L + dataLen).toInt()); put("WAVE".toByteArray())
-            put("fmt ".toByteArray()); putInt(16); putShort(if (bits == 32.toShort()) 3 else 1)
+            put("fmt ".toByteArray()); putInt(16); putShort(if (bits == 32.toShort()) 3.toShort() else 1.toShort())
             putShort(ch.toShort()); putInt(sr); putInt(sr * blockAlign); putShort(blockAlign); putShort(bits)
             put("data".toByteArray()); putInt(dataLen.toInt())
         }.array()

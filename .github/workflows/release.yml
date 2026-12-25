@@ -76,8 +76,6 @@ jobs:
 
   android:
     name: Android APK
-    needs: desktop
-    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -103,7 +101,7 @@ jobs:
 
       - uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools platforms;android-34 build-tools;34.0.0 ndk;27.2.12479018'
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0 ndk;27.2.12479018'
 
       - name: Export NDK_HOME
         run: echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
@@ -127,7 +125,7 @@ jobs:
             pnpm tauri android build --apk --target aarch64 --target armv7
             mkdir -p android-apks
             find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -exec cp {} android-apks/ \;
-            APKSIGNER="$ANDROID_HOME/build-tools/34.0.0/apksigner"
+            APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
             for apk in android-apks/*.apk; do
               "$APKSIGNER" sign \
                 --ks src-tauri/gen/android/release.keystore \
@@ -148,8 +146,39 @@ jobs:
           name: raw-recorder-android-apk
           path: android-apks/*.apk
 
-      - name: Attach APK to draft GitHub Release (tag pushes)
-        if: startsWith(github.ref, 'refs/tags/v')
+  publish:
+    name: Publish Release
+    needs: [desktop, android]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: package.json
+          sparse-checkout-cone-mode: false
+
+      - name: Download APK artifact
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: raw-recorder-android-apk
+          path: android-apks
+
+      - name: Attach APK and publish GitHub Release (direct OS downloads)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "$GITHUB_REF_NAME" android-apks/*.apk --clobber
+        run: |
+          TAG="v$(node -p "require('./package.json').version")"
+          if [ -n "$GITHUB_REF_NAME" ] && [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            TAG="$GITHUB_REF_NAME"
+          fi
+          shopt -s nullglob
+          APKS=(android-apks/*.apk)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [ ${#APKS[@]} -gt 0 ]; then
+              gh release upload "$TAG" "${APKS[@]}" --clobber
+            fi
+            gh release edit "$TAG" --draft=false
+          elif [ ${#APKS[@]} -gt 0 ]; then
+            gh release create "$TAG" "${APKS[@]}" --title "Raw Recorder $TAG" --notes "Automated cross-platform build."
+          fi
