@@ -23,7 +23,8 @@ pub fn get_default_output_dir(app: AppHandle) -> Result<String, RecorderError> {
     #[cfg(target_os = "android")]
     let base = app
         .path()
-        .app_data_dir()
+        .audio_dir()
+        .or_else(|_| app.path().app_data_dir())
         .map_err(|e| RecorderError::Io(e.to_string()))?;
     #[cfg(not(target_os = "android"))]
     let base = app

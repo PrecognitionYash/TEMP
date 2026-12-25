@@ -8,7 +8,10 @@ interface CapturePanelProps {
   format: AudioFormat;
   onFormatChange: (fmt: AudioFormat) => void;
   outputDir: string;
+  onOutputDirChange: (dir: string) => void;
   onBrowseDir: () => void;
+  onResetDir: () => void;
+  isAndroid: boolean;
   isRecording: boolean;
   isBusy: boolean;
   activeSpec: StreamSpec | null;
@@ -23,7 +26,10 @@ export function CapturePanel({
   format,
   onFormatChange,
   outputDir,
+  onOutputDirChange,
   onBrowseDir,
+  onResetDir,
+  isAndroid,
   isRecording,
   isBusy,
   activeSpec,
@@ -73,11 +79,32 @@ export function CapturePanel({
       <div className="field">
         <label htmlFor="output-dir">Output folder</label>
         <div className="row" style={{ flexWrap: 'nowrap', gap: 6 }}>
-          <input id="output-dir" type="text" className="mono" value={outputDir} readOnly />
-          <button type="button" onClick={onBrowseDir} disabled={isRecording}>
-            Browse
-          </button>
+          <input
+            id="output-dir"
+            type="text"
+            className="mono"
+            value={outputDir}
+            onChange={(e) => onOutputDirChange(e.target.value)}
+            disabled={isRecording}
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+          />
+          {isAndroid ? (
+            <button type="button" onClick={onResetDir} disabled={isRecording}>
+              Default
+            </button>
+          ) : (
+            <button type="button" onClick={onBrowseDir} disabled={isRecording}>
+              Browse
+            </button>
+          )}
         </div>
+        {isAndroid && (
+          <span className="field-hint">
+            Folder picker is desktop-only; type a writable path or tap Default.
+          </span>
+        )}
       </div>
 
       <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -99,7 +126,7 @@ export function CapturePanel({
           type="button"
           className={`btn-record ${isRecording ? 'recording' : ''}`}
           onClick={onToggleRecording}
-          disabled={isBusy || !outputDir}
+          disabled={isBusy || !outputDir.trim()}
         >
           {isRecording ? '■ Stop' : '● Record'}
         </button>

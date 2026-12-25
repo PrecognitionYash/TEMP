@@ -38,7 +38,10 @@ export function App() {
         format={rec.format}
         onFormatChange={rec.setFormat}
         outputDir={rec.outputDir}
+        onOutputDirChange={rec.setOutputDir}
         onBrowseDir={() => void rec.browseOutputDir()}
+        onResetDir={() => void rec.resetOutputDir()}
+        isAndroid={rec.isAndroid}
         isRecording={rec.isRecording}
         isBusy={rec.isBusy}
         activeSpec={rec.activeSpec}

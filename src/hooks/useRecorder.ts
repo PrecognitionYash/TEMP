@@ -95,12 +95,23 @@ export function useRecorder() {
     [devices, deviceId],
   );
 
+  const isAndroid = /Android/i.test(navigator.userAgent);
+
+  const resetOutputDir = useCallback(async () => {
+    try {
+      const dir = await getDefaultOutputDir();
+      setOutputDir(dir);
+    } catch (err) {
+      setError(formatError(err));
+    }
+  }, []);
+
   const browseOutputDir = useCallback(async () => {
     try {
       const chosen = await pickOutputDir(outputDir);
       if (chosen) setOutputDir(chosen);
     } catch (err) {
-      setError(String(err));
+      setError(formatError(err));
     }
   }, [outputDir]);
 
@@ -165,7 +176,7 @@ export function useRecorder() {
 
   return {
     devices, deviceId, setDeviceId, selectedDevice, refreshDevices,
-    outputDir, browseOutputDir,
+    outputDir, setOutputDir, browseOutputDir, resetOutputDir, isAndroid,
     format, setFormat,
     isRecording, isBusy, activeSpec, clipped, elapsedSec, lastResult, error,
     isPermissionError, openMicSettings, telemetryRef, toggleRecording,
