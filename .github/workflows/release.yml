@@ -112,34 +112,54 @@ jobs:
       - name: Initialize Android project (never committed)
         run: pnpm tauri android init --ci --skip-targets-install
 
-      - name: Build Android APK (signed if secrets set, else debug-signed)
+      - name: Build release APKs (per-ABI, stripped & signed)
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          pnpm tauri android build --apk --split-per-abi --target aarch64 --target armv7
+
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
-            echo "Signing release APK with repository keystore secrets."
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > src-tauri/gen/android/release.keystore
-            pnpm tauri android build --apk --target aarch64 --target armv7
-            mkdir -p android-apks
-            find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -exec cp {} android-apks/ \;
-            APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
-            for apk in android-apks/*.apk; do
-              "$APKSIGNER" sign \
-                --ks src-tauri/gen/android/release.keystore \
-                --ks-key-alias "$ANDROID_KEY_ALIAS" \
-                --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
-                --key-pass env:ANDROID_KEY_PASSWORD \
-                "$apk"
-            done
+            echo "Signing release APKs with repository keystore secrets."
+            KS_PATH="$RUNNER_TEMP/release.keystore"
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KS_PATH"
+            KS_ALIAS="$ANDROID_KEY_ALIAS"
+            KS_PASS="$ANDROID_KEYSTORE_PASSWORD"
+            KEY_PASS="$ANDROID_KEY_PASSWORD"
           else
-            echo "Signing secrets unset; building debug-signed installable APK."
-            pnpm tauri android build --apk --debug --target aarch64 --target armv7
-            mkdir -p android-apks
-            find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -exec cp {} android-apks/ \;
+            echo "Signing secrets unset; signing stripped release APKs with an ephemeral debug keystore."
+            KS_PATH="$RUNNER_TEMP/debug.keystore"
+            keytool -genkeypair -keystore "$KS_PATH" -storepass android \
+              -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+            KS_ALIAS="androiddebugkey"
+            KS_PASS="android"
+            KEY_PASS="android"
           fi
+          export KS_PASS KEY_PASS
+
+          BUILD_TOOLS_DIR="$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)")"
+          ZIPALIGN="$BUILD_TOOLS_DIR/zipalign"
+          APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
+
+          mkdir -p android-apks
+          for src in $(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | sort); do
+            base="$(basename "$src" | sed 's/-unsigned\.apk$/.apk/')"
+            dst="android-apks/$base"
+            "$ZIPALIGN" -f -p 4 "$src" "$dst"
+            "$APKSIGNER" sign \
+              --ks "$KS_PATH" \
+              --ks-key-alias "$KS_ALIAS" \
+              --ks-pass env:KS_PASS \
+              --key-pass env:KEY_PASS \
+              "$dst"
+            "$APKSIGNER" verify "$dst"
+          done
+          rm -f "$KS_PATH"
+          ls -lh android-apks/
 
       - uses: actions/upload-artifact@v4
         with:
